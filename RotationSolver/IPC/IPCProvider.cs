@@ -100,6 +100,7 @@ namespace RotationSolver.IPC
 		[EzIPC]
 		public void ChangeOperatingMode(StateCommandType stateCommand)
 		{
+            if (RouteAutomation(stateCommand, "RSR IPC")) return;
 			if (!DataCenter.IsPvP)
 			{
 				RSCommands.UpdateState(stateCommand, DataCenter.Role);
@@ -110,6 +111,7 @@ namespace RotationSolver.IPC
 		[EzIPC]
 		public void ChangeOperatingModeWithOverrides(StateCommandType stateCommand, TargetHostileType targetHostileType, SettingOverride targetFreely, SettingOverride autoOffAfterCombat, SettingOverride friendlyPartyNpcHealRaise)
 		{
+            if (RouteAutomation(stateCommand, "RSR IPC")) return;
 			if (!DataCenter.IsPvP)
 			{
 				RSCommands.UpdateState(stateCommand, DataCenter.Role, CreateOverrides(targetHostileType, targetFreely, autoOffAfterCombat, friendlyPartyNpcHealRaise));
@@ -120,6 +122,7 @@ namespace RotationSolver.IPC
 		[EzIPC]
 		public void AutodutyChangeOperatingMode(StateCommandType stateCommand, TargetingType targetingType)
 		{
+            if (RouteAutomation(stateCommand, "RSR IPC")) return;
 			if (!DataCenter.IsPvP)
 			{
 				RSCommands.AutodutyUpdateState(stateCommand, DataCenter.Role, targetingType);
@@ -130,12 +133,20 @@ namespace RotationSolver.IPC
 		[EzIPC]
 		public void AutodutyChangeOperatingModeWithOverrides(StateCommandType stateCommand, TargetingType targetingType, TargetHostileType targetHostileType, SettingOverride targetFreely, SettingOverride autoOffAfterCombat, SettingOverride friendlyPartyNpcHealRaise)
 		{
+            if (RouteAutomation(stateCommand, "RSR IPC")) return;
 			if (!DataCenter.IsPvP)
 			{
 				RSCommands.AutodutyUpdateState(stateCommand, DataCenter.Role, targetingType, CreateOverrides(targetHostileType, targetFreely, autoOffAfterCombat, friendlyPartyNpcHealRaise));
 			}
 			PluginLog.Debug($"IPC AutodutyChangeOperatingModeWithOverrides was called. StateCommand:{stateCommand} TargetingType:{targetingType} TargetHostileType:{targetHostileType} TargetFreely:{targetFreely} AutoOffAfterCombat:{autoOffAfterCombat} FriendlyPartyNpcHealRaise:{friendlyPartyNpcHealRaise}");
 		}
+
+        private static bool RouteAutomation(StateCommandType state, string source)
+        {
+            if (!Enum.IsDefined(state)) return RotationInterop.AccordAutomationRequests.Available;
+            return RotationInterop.AccordAutomationRequests.Send("Rsr", "set", source,
+                state is not (StateCommandType.Off or StateCommandType.TargetOnly)) != null;
+        }
 
 		private static IpcStateOverrides CreateOverrides(TargetHostileType targetHostileType, SettingOverride targetFreely, SettingOverride autoOffAfterCombat, SettingOverride friendlyPartyNpcHealRaise)
 		{
